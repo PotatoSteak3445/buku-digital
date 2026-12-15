@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width,initial-scale=1" name="viewport"/>
+    <meta content="#285fa4" name="theme-color"/>
+    <title>Buku Saku Digital • Pencegahan Obesitas</title>
+    <link href="assets/css/styles.css" rel="stylesheet"/>
+    <link href="assets/css/theme.css" rel="stylesheet"/>
+    <script defer src="assets/js/content.js"></script>
+    <script defer src="assets/js/quiz-custom.js"></script>
+    <script defer src="assets/js/quiz-store.js"></script>
+    <script defer src="assets/js/quiz-editor.js"></script>
+    <script defer src="assets/js/bmi-reference.js"></script>
+    <script defer src="assets/js/bmi.js"></script>
+    <script defer src="assets/js/app.js"></script>
+  </head>
+  <body>
+    <!-- Header and main navigation -->
+    <header>
+      <div class="brand">
+        <span aria-hidden="true">📖</span>
+        <div>
+          Buku Saku Digital
+          <small>Pencegahan Obesitas · Untuk Remaja</small>
+        </div>
+      </div>
+      <nav aria-label="Menu utama">
+        <button class="active" data-view="book">⌂   Beranda</button>
+        <button data-view="materi">▤   Materi</button>
+        <button data-view="quiz">☑   Kuis</button>
+        <button data-view="bmi">⚖ &nbsp; Hitung IMT</button>
+        <button data-view="about">ⓘ   Tentang</button>
+      </nav>
+      <a class="download" download="" href="Buku Saku Digital (10 x 13.5 cm).pdf">
+        ↓   Unduh PDF
+      </a>
+    </header>
+    <div class="layout">
+      <!-- Chapter links are populated from content.js -->
+      <aside>
+        <div class="contents" id="contents">
+          <p class="eyebrow">JELAJAHI BUKUMU</p>
+        </div>
+        <div class="tip">
+          <strong>💡 Sudut baca</strong>
+          <p>Langkah kecil hari ini, kebiasaan sehat untuk masa depan.</p>
+          <p>
+            Geser halaman di ponsel atau gunakan tombol
+            <kbd>←</kbd>
+            <kbd>→</kbd>
+            di komputer.
+          </p>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="intro">
+          <div>
+            <p class="intro-kicker">BUKU SAKU INTERAKTIF</p>
+            <h1 id="heading">Yuk, mulai hidup sehat!</h1>
+            <p id="subtitle">Kenali tubuhmu, bangun kebiasaan baikmu.</p>
+          </div>
+          <span class="tag">🌱 &nbsp; LANGKAH KECIL, HIDUP LEBIH SEHAT</span>
+        </div>
+        <!-- Book reader and page controls -->
+        <section id="book-view">
+          <div aria-label="Pembaca buku" class="reader" id="reader">
+            <button aria-label="Halaman sebelumnya" class="edge prev" id="edgePrev">‹</button>
+            <div class="viewport" id="viewport">
+              <div class="spread" id="spread">
+                <img alt="" class="page" id="left"/>
+                <img alt="" class="page secondary" id="right"/>
+              </div>
+            </div>
+            <button aria-label="Halaman berikutnya" class="edge next" id="edgeNext">›</button>
+          </div>
+          <p class="reader-zoom-help">Cubit trackpad di atas buku untuk memperbesar. Bisa juga dengan Ctrl + gulir. Geser untuk melihat bagian yang diperbesar; tombol ↺ mengembalikan ukuran.</p>
+          <div class="controls">
+            <div class="pill">
+              <button aria-label="Perkecil" id="zoomOut">⊖</button>
+              <span id="zoomLabel">100%</span>
+              <button aria-label="Perbesar" id="zoomIn">⊕</button>
+              <button aria-label="Atur ulang pembesaran" id="resetZoom">↺</button>
+            </div>
+            <div class="pill">
+              <button aria-label="Halaman pertama" id="first">«</button>
+              <button aria-label="Halaman sebelumnya" id="prev">‹</button>
+              <select aria-label="Pilih halaman PDF" id="pageSelect">
+              </select>
+              <button aria-label="Halaman berikutnya" id="next">›</button>
+              <button aria-label="Halaman terakhir" id="last">»</button>
+            </div>
+            <div class="pill">
+              <button class="full" id="fullscreen">⛶   Layar penuh</button>
+            </div>
+          </div>
+          <div aria-label="Posisi membaca" aria-valuemax="26" aria-valuemin="1" class="progress" id="progress" role="progressbar">
+            <div id="bar">
+            </div>
+          </div>
+          <p aria-live="polite" class="welcome" id="status">
+          </p>
+          <details>
+            <summary>Baca teks halaman ini</summary>
+            <div class="transcript" id="transcript">
+            </div>
+          </details>
+        </section>
+        <!-- Quiz questions and results are rendered by app.js -->
+        <section aria-label="Kuis pengetahuan" class="panel hidden" id="quiz-view">
+        </section>
+        <!-- Authoring screen shares this document so local-file storage is consistent. -->
+        <section class="panel editor-panel hidden" id="editor-view" aria-labelledby="editor-title">
+          <div class="editor-heading">
+            <div><p class="eyebrow">RUANG PENYUSUN</p><h2 id="editor-title">Kuis versimu, cara belajarmu.</h2>
+              <p>Susun pertanyaan yang paling sesuai dengan materi bukumu.</p></div>
+            <a class="bmi-secondary" href="#quiz">Buka kuis</a>
+          </div>
+          <div class="editor-guide">
+            <strong>Mulai dari soal yang sudah ada.</strong>
+            <p>Edit pertanyaan dan pilihan, tandai jawaban benar, lalu pilih <b>Simpan &amp; terapkan</b>. Kamu bisa menambah hingga 100 soal, masing-masing dengan 2–6 pilihan.</p>
+            <p>Simpan &amp; terapkan menyimpan soal di peramban ini, bukan ke folder proyek. Menyalin folder saja belum membawa perubahan soal. Untuk dibagikan, pilih <b>Unduh kuis untuk proyek</b> dan ganti <b>assets/js/quiz-custom.js</b> dengan hasil unduhan sebelum mengirim seluruh folder. Untuk cadangan pribadi, gunakan JSON.</p>
+          </div>
+          <div class="editor-toolbar">
+            <div><strong id="editor-count"></strong><p id="editor-save-state">Bank soal aktif siap diedit</p></div>
+            <button class="primary" id="editor-save" type="button">Simpan &amp; terapkan</button>
+          </div>
+          <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
+          <div id="editor-list"></div>
+          <button class="bmi-secondary" id="editor-add" type="button">Tambah soal</button>
+          <div class="editor-files">
+            <h3>Bagikan soal bersama folder proyek</h3>
+            <ol class="editor-share-steps"><li>Pilih <b>Unduh kuis untuk proyek</b>.</li><li>Salin berkas unduhan <b>quiz-custom.js</b> ke folder <b>assets/js/</b> dan ganti berkas lama dengan nama yang sama.</li><li>Kirim seluruh folder proyek. Penerima membuka <b>index.html</b> untuk melihat soal yang disertakan.</li></ol>
+            <p>Jika penerima sudah punya soal tersimpan di peramban, impor cadangan JSON lalu terapkan untuk mengganti simpanan tersebut.</p>
+            <h3>Cadangan dan pemulihan</h3>
+            <p>Cadangan dan berkas proyek mengikuti draf yang sedang tampil. Lengkapi soal sebelum mengunduh.</p>
+            <div class="editor-file-actions">
+              <button class="bmi-secondary" id="editor-backup" type="button">Unduh cadangan JSON</button>
+              <label class="bmi-secondary import-label">Impor cadangan<input id="editor-import" type="file" accept=".json,application/json"></label>
+              <button class="bmi-secondary" id="editor-publish" type="button">Unduh kuis untuk proyek</button>
+            </div>
+            <div class="editor-reset"><div><strong>Kembali ke empat soal bawaan</strong><p>Mengganti semua soal dan draf dengan empat pertanyaan awal. Unduh cadangan jika ingin menyimpan hasil kerja.</p></div><button class="danger-button" id="editor-reset" type="button">Pulihkan soal bawaan</button></div>
+          </div>
+        </section>
+        <!-- Teen and adult BMI calculator: logic in bmi.js, WHO parameters in bmi-reference.js. -->
+        <section class="panel bmi-panel hidden" id="bmi-view" aria-labelledby="bmi-title">
+          <p class="eyebrow">KENALI TUBUHMU</p>
+          <h2 id="bmi-title">Hitung Indeks Massa Tubuh</h2>
+          <p>Untuk usia 10–120 tahun. Hingga 19 tahun 0 bulan, hasil memakai IMT menurut umur (IMT/U) WHO 2007. Di atas umur tersebut, aplikasi memakai kategori IMT dewasa internasional WHO.</p>
+          <div class="bmi-layout">
+            <form id="bmi-form" novalidate autocomplete="off">
+              <div class="bmi-fields">
+                <div class="bmi-field">
+                  <label for="bmi-weight">Berat badan (kg)</label>
+                  <input id="bmi-weight" name="weight" type="text" inputmode="decimal" placeholder="Contoh: 50,5" aria-describedby="bmi-weight-error" required>
+                  <span class="field-error" id="bmi-weight-error"></span>
+                </div>
+                <div class="bmi-field">
+                  <label for="bmi-height">Tinggi badan (cm)</label>
+                  <input id="bmi-height" name="height" type="text" inputmode="decimal" placeholder="Contoh: 160" aria-describedby="bmi-height-error" required>
+                  <span class="field-error" id="bmi-height-error"></span>
+                </div>
+                <div class="bmi-field">
+                  <label for="bmi-years">Umur (tahun penuh)</label>
+                  <input id="bmi-years" name="years" type="text" inputmode="numeric" placeholder="Contoh: 16" aria-describedby="bmi-years-error bmi-age-help" required>
+                  <span class="field-error" id="bmi-years-error"></span>
+                </div>
+                <div class="bmi-field">
+                  <label for="bmi-months">Tambahan bulan (opsional, 0–11)</label>
+                  <input id="bmi-months" name="months" type="text" inputmode="numeric" placeholder="Kosong = 0 bulan" aria-describedby="bmi-months-error bmi-age-help">
+                  <span class="field-error" id="bmi-months-error"></span>
+                </div>
+                <div class="bmi-field bmi-wide">
+                  <label for="bmi-sex" id="bmi-sex-label">Jenis kelamin pada referensi pertumbuhan</label>
+                  <select id="bmi-sex" name="sex" aria-describedby="bmi-sex-error" required>
+                    <option value="">Pilih jenis kelamin</option>
+                    <option value="girls">Perempuan</option>
+                    <option value="boys">Laki-laki</option>
+                  </select>
+                  <span class="field-error" id="bmi-sex-error"></span>
+                </div>
+              </div>
+              <p class="bmi-help" id="bmi-age-help">Gunakan umur saat pengukuran. Contoh: 16 tahun 3 bulan diisi 16 dan 3. Tambahan bulan boleh dikosongkan dan akan dihitung sebagai 0 bulan. Untuk remaja, isi bulan jika diketahui agar penilaian lebih sesuai umur.</p>
+              <p class="bmi-help" id="bmi-mode-help" aria-live="polite"></p>
+              <div class="bmi-actions">
+                <button class="primary" type="submit">Hitung IMT</button>
+                <button class="bmi-secondary" type="reset">Atur ulang</button>
+                <button class="bmi-secondary" type="button" id="bmi-example">Isi contoh</button>
+              </div>
+              <p class="bmi-help">Data pengukuran tidak disimpan oleh aplikasi atau dikirim ke server.</p>
+              <p class="field-error" id="bmi-error" role="alert"></p>
+            </form>
+            <div class="bmi-result-card" aria-live="polite" aria-atomic="true">
+              <div id="bmi-empty">
+                <span class="bmi-symbol" aria-hidden="true">⚖</span>
+                <h3>Setiap tubuh punya cerita</h3>
+                <p>Lengkapi data lalu pilih Hitung IMT untuk melihat hasil dan penjelasannya.</p>
+              </div>
+              <div id="bmi-result" class="hidden">
+                <p class="eyebrow">HASIL PERHITUNGAN</p>
+                <p class="bmi-number"><span id="bmi-value"></span> <small>kg/m²</small></p>
+                <p id="bmi-category" class="bmi-category"></p>
+                <p id="bmi-profile"></p>
+                <p id="bmi-zscore"></p>
+                <div class="bmi-scale-wrap" id="bmi-scale-wrap">
+                  <div class="bmi-scale" role="img" id="bmi-scale" aria-label="">
+                    <span id="bmi-marker" class="bmi-marker"></span>
+                  </div>
+                  <div class="bmi-scale-labels" id="bmi-scale-labels" aria-hidden="true"><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3 SD</span></div>
+                </div>
+                <p id="bmi-advice"></p>
+              </div>
+            </div>
+          </div>
+          <div class="bmi-info">
+            <h3>Bagaimana cara menghitungnya?</h3>
+            <p class="bmi-formula">IMT = berat badan (kg) ÷ [tinggi badan (m)]²</p>
+            <p id="bmi-calculation">Contoh: 50 kg ÷ (1,60 m × 1,60 m) = 19,53 kg/m².</p>
+            <p>Pada remaja, angka IMT dibandingkan dengan referensi umur dan jenis kelamin untuk mendapatkan skor-z IMT/U. Untuk umur di atas 19 tahun 0 bulan, aplikasi beralih ke kategori IMT dewasa tanpa skor-z. Skor-z menunjukkan posisi terhadap median referensi, bukan persentase lemak tubuh.</p>
+            <div class="bmi-table-scroll">
+              <table class="bmi-table">
+                <caption>Kategori IMT/U berdasarkan batas WHO 2007</caption>
+                <thead><tr><th scope="col">Kategori</th><th scope="col">Skor-z</th></tr></thead>
+                <tbody>
+                  <tr><td>Sangat kurus</td><td>&lt; −3 SD</td></tr>
+                  <tr><td>Kurus</td><td>−3 SD hingga &lt; −2 SD</td></tr>
+                  <tr><td>Normal</td><td>−2 SD hingga +1 SD</td></tr>
+                  <tr><td>Gizi lebih</td><td>&gt; +1 SD hingga +2 SD</td></tr>
+                  <tr><td>Obesitas</td><td>&gt; +2 SD</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bmi-table-scroll">
+              <table class="bmi-table">
+                <caption>Kategori IMT dewasa — batas internasional WHO (kg/m²)</caption>
+                <thead><tr><th scope="col">Kategori</th><th scope="col">IMT</th></tr></thead>
+                <tbody>
+                  <tr><td>Kurus</td><td>&lt; 18,5</td></tr>
+                  <tr><td>Normal</td><td>18,5 hingga &lt; 25</td></tr>
+                  <tr><td>Gizi lebih</td><td>25 hingga &lt; 30</td></tr>
+                  <tr><td>Obesitas</td><td>≥ 30</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Kategori dewasa menggunakan batas internasional WHO; batas pada pedoman nasional atau populasi tertentu dapat berbeda. IMT dewasa tidak digunakan untuk menilai kehamilan.</p>
+            <p>Hasil ini merupakan skrining edukatif, bukan diagnosis atau target berat badan. Pertumbuhan dan kesehatan perlu dinilai secara menyeluruh. Diskusikan hasil yang mengkhawatirkan dengan tenaga kesehatan; hindari diet ketat tanpa pendampingan.</p>
+            <button class="bmi-secondary" type="button" id="bmi-read">Baca materi gizi seimbang</button>
+            <details>
+              <summary>Cara mengukur dan sumber referensi</summary>
+              <p>Timbang tanpa alas kaki dan dengan pakaian ringan. Ukur tinggi tanpa alas kaki, berdiri tegak pada permukaan datar, dan catat hasil dalam sentimeter.</p>
+              <p>Penilaian remaja memakai parameter LMS bulanan WHO 2007 pada umur yang diisi, termasuk penyesuaian skor-z di luar ±3 SD. Hasil ditampilkan dengan pembulatan; kategori dihitung dari nilai sebelum pembulatan.</p>
+              <p>Referensi sudah tersedia di dalam aplikasi untuk penggunaan offline. Tautan sumber berikut memerlukan internet:</p>
+              <ul>
+                <li><a href="https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women" target="_blank" rel="noopener noreferrer">WHO: batas kategori IMT dewasa</a></li>
+                <li><a href="https://www.who.int/tools/growth-reference-data-for-5to19-years/indicators/bmi-for-age" target="_blank" rel="noopener noreferrer">WHO: referensi IMT menurut umur dan batas kategori</a></li>
+                <li><a href="https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/computation.pdf" target="_blank" rel="noopener noreferrer">WHO: metode perhitungan skor-z</a></li>
+              </ul>
+            </details>
+          </div>
+        </section>
+        <section class="panel hidden" id="about-view">
+          <p class="eyebrow">TENTANG BUKU INI</p>
+          <h2>Belajar sehat, dengan cara yang dekat.</h2>
+          <p>Buku saku digital pencegahan obesitas untuk remaja kelas 10 SMA/MA. Jelajahi materi kebiasaan sarapan, gizi seimbang, dan aktivitas fisik melalui booklet interaktif ini.</p>
+          <p>Seluruh 26 halaman ditampilkan sesuai urutan PDF asli, termasuk halaman alternatif dan halaman yang belum terisi. Nomor navigasi mengacu pada urutan halaman PDF.</p>
+          <p>Kuis membantu mengulang materi dalam buku. Informasi dalam booklet merupakan bahan edukasi, bukan penilaian kesehatan pribadi.</p>
+          <button class="primary" id="startReading">Mulai membaca →</button>
+        </section>
+      </main>
+    </div>
+    <footer>
+      Buku Saku Digital · Belajar, bergerak, dan tumbuh sehat 🌱 <a href="#editor">Kelola Kuis</a>
+    </footer>
+  </body>
+</html>
