@@ -6,6 +6,7 @@ const getElement = (id) => document.getElementById(id);
 const mobileLayout = window.matchMedia('(max-width: 600px)');
 const lastPage = BOOKLET_PAGES.length - 1;
 const storageKey = 'booklet-page';
+const imagePreloads = new Map();
 let quizQuestions = QuizStore.load();
 const state = {
   page: restorePage(),
@@ -14,6 +15,7 @@ const state = {
   question: 0,
   score: 0,
   answered: false,
+  turning: false,
 };
 
 // Reading position is optional: some browsers block storage for local files.
@@ -118,10 +120,118 @@ function renderReader() {
     }
   });
   savePage();
+  prefetchAdjacentSpreads();
 }
 
-function goToPage(page) {
-  state.page = Math.max(0, Math.min(lastPage, page));
+// Cache decoded page images so a normal next/previous turn is ready on arrival.
+function preloadPageImage(source) {
+  if (imagePreloads.has(source)) return imagePreloads.get(source);
+
+  const preload = new Promise((resolve) => {
+    const image = new Image();
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof image.decode === 'function') {
+        image.decode().catch(() => {}).then(resolve);
+      } else {
+        resolve();
+      }
+    };
+    image.addEventListener('load', finish, { once: true });
+    image.addEventListener('error', finish, { once: true });
+    image.src = source;
+    if (image.complete) finish();
+  });
+  imagePreloads.set(source, preload);
+  return preload;
+}
+
+function prefetchAdjacentSpreads() {
+  const step = pagesPerView();
+  const adjacentPages = [state.page - step, state.page + step]
+    .filter((page) => page >= 0 && page <= lastPage);
+
+  adjacentPages.forEach((page) => {
+    [BOOKLET_PAGES[page], BOOKLET_PAGES[page + 1]]
+      .filter(Boolean)
+      .forEach((bookletPage) => preloadPageImage(bookletPage.image));
+  });
+}
+
+function goToPage(page, animate = true) {
+  if (state.turning) return;
+  const targetPage = Math.max(0, Math.min(lastPage, page));
+  if (targetPage === state.page) return;
+
+  const direction = targetPage > state.page ? 'next' : 'previous';
+  const turningPage = getElement('pageTurn');
+  const front = getElement('turnFront');
+  const back = getElement('turnBack');
+  // The CSS switches to one visible page at tablet widths, even though the
+  // reading controls keep their two-page step until the phone breakpoint.
+  const singlePageLayout = window.matchMedia('(max-width: 850px)').matches;
+
+  if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const frontPage = singlePageLayout
+      ? BOOKLET_PAGES[state.page]
+      : BOOKLET_PAGES[direction === 'next' ? state.page + 1 : state.page];
+    const backPage = singlePageLayout
+      ? BOOKLET_PAGES[targetPage]
+      : BOOKLET_PAGES[direction === 'next' ? targetPage : targetPage + 1];
+
+    if (frontPage && backPage) {
+      state.turning = true;
+      const imagesNeededForTurn = [
+        frontPage,
+        backPage,
+        BOOKLET_PAGES[targetPage],
+        BOOKLET_PAGES[targetPage + 1],
+      ]
+        .filter(Boolean)
+        .map((bookletPage) => preloadPageImage(bookletPage.image));
+
+      // Keep the old spread in place while assets load. Starting only after
+      // decoding prevents the last frame from showing one new page and one old.
+      Promise.all(imagesNeededForTurn).then(() => {
+        front.src = frontPage.image;
+        back.src = backPage.image;
+
+        // Put the page that will be revealed underneath the turning sheet.
+        // Without this, the new back face appears beside the old opposite page
+        // until renderReader() runs after animationend.
+        if (!singlePageLayout && direction === 'next') {
+          const revealedRightPage = BOOKLET_PAGES[targetPage + 1];
+          if (revealedRightPage) getElement('right').src = revealedRightPage.image;
+        } else if (!singlePageLayout && direction === 'previous') {
+          getElement('left').src = BOOKLET_PAGES[targetPage].image;
+        }
+
+        turningPage.classList.remove('hidden', 'next', 'previous', 'turning-next', 'turning-previous');
+        turningPage.classList.add(direction, `turning-${direction}`);
+
+        let turnFinished = false;
+        const finishTurn = () => {
+          if (turnFinished) return;
+          turnFinished = true;
+          turningPage.removeEventListener('animationend', finishTurn);
+          turningPage.classList.add('hidden');
+          turningPage.classList.remove('next', 'previous', 'turning-next', 'turning-previous');
+          state.turning = false;
+          state.page = targetPage;
+          getElement('viewport').scrollTop = 0;
+          getElement('viewport').scrollLeft = 0;
+          renderReader();
+        };
+        turningPage.addEventListener('animationend', finishTurn, { once: true });
+        window.setTimeout(finishTurn, 750);
+      });
+      return;
+    }
+  }
+
+  state.page = targetPage;
   getElement('viewport').scrollTop = 0;
   getElement('viewport').scrollLeft = 0;
   renderReader();

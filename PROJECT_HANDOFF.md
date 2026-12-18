@@ -1,6 +1,6 @@
 # Project handoff — Interactive nutrition booklet
 
-Last updated: 5 December 2026 (Asia/Jakarta).
+Last updated: 17 December 2026 (Asia/Jakarta).
 
 This is the continuity document for a future assistant or developer. Read this before changing the project, then inspect the current source files. It records the conversation, decisions, implementation, and verification limits; it is not a claim that every feature has been tested in a real browser.
 
@@ -454,6 +454,19 @@ Deferred script order is now: **content.js → quiz-custom.js → quiz-store.js 
 The visual refresh and requested editor/reset features are implemented. Continue from these files; do not revert to the original fixed four-question-only quiz. Keep English replies, Indonesian product copy, readable separated source, direct offline opening, and update this handoff whenever making further changes. The main remaining verification gap is real desktop/mobile browser QA.
 
 
+## 20. Book-like page turning (17 December 2026)
+
+The user asked for the booklet pages to visibly flip like a physical book. Added a two-sided, CSS 3D page overlay to the existing reader. Next navigation turns the right-hand page around the center spine on wide layouts; previous navigation turns the left-hand page back. At tablet/phone widths, where the layout displays one page at a time, the single visible page turns at its outer edge. Once the animation finishes, the existing reader state, page selector, transcript, progress, and saved reading position update to the destination spread.
+
+Implementation:
+
+- `index.html`: added the hidden flip sheet and its front/back image faces inside `#spread`.
+- `assets/css/styles.css`: perspective, two-sided sheet styling, next/previous 3D keyframes, and single-page responsive variants. Existing reduced-motion rules disable animation; `goToPage()` then changes pages immediately for those users.
+- `assets/js/app.js`: `goToPage()` now animates navigations when a flip is appropriate, prevents overlapping turns, and falls back to completing navigation if the animation event does not arrive. Direct initialization still renders immediately. Page controls and shortcuts continue to use the same page stepping.
+
+No external libraries, network calls, or server were introduced. The project remains available by opening `index.html`. No tests or browser checks were run for this change; visually confirm the flip on a desktop and a narrow/mobile layout when a browser is available. The real-browser verification limitation recorded above still applies.
+
+
 ## 16. Trackpad pinch zoom and offline/sharing clarification — current state (5 December 2026)
 
 ### User request
@@ -504,3 +517,8 @@ The user asked to shorten the successful quiz save message. It now reads exactly
 ## 19. Playful visual refresh for high-school readers (15 December 2026)
 
 The user asked for the overall site to feel cuter and more fun for SMA students. Added a final theme layer in `assets/css/theme.css`: brighter violet/teal palette with sunshine and coral accents, gentle decorative background shapes, a playful book mark and title banner, friendlier card surfaces, lifted hover feedback, and soft color variations for quiz and editor panels. Preserved readable contrast, visible controls, original booklet artwork, responsive layouts, and reduced-motion handling. No external fonts/assets or runtime network calls added. No tests were run (user did not ask for tests); CSS braces were checked for balance. Real browser appearance remains unverified.
+
+
+## 21. Synchronized destination pages after a flip (17 December 2026)
+
+The user supplied a screen recording that showed the earlier fix still allowed a mixed spread: it waited for destination images after the animation ended, leaving page 7 visible beside old page 6 until page 8 was ready. Adjacent spreads are prefetched after each render, preload promises are cached, and navigation waits for turn/destination images to decode before starting the animation. A follow-up report showed that this still left the old opposite page under the turning sheet. The latest change stages the destination's opposite page beneath the sheet before the animation begins: next turns stage the new right page under the current right leaf; previous turns stage the new left page under the current left leaf. The turning sheet masks this staged update and reveals the new spread during the animation. Image load errors resolve preload rather than blocking navigation indefinitely. No tests or browser checks were run; recheck the supplied use case in a real browser.
