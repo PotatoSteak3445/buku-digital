@@ -141,7 +141,18 @@ test('all local dependencies, page images and script order exist', () => {
     if (!/^(https?:|#)/.test(match[1])) assert.ok(fs.existsSync(path.join(root, match[1])), match[1]);
   }
   const order = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(order, ['assets/js/content.js', 'assets/js/quiz-custom.js', 'assets/js/quiz-store.js', 'assets/js/quiz-editor.js', 'assets/js/bmi-reference.js', 'assets/js/bmi.js', 'assets/js/app.js']);
+  assert.deepEqual(order, [
+    'assets/js/content.js',
+    'assets/js/quiz-custom.js',
+    'assets/js/quiz-store.js',
+    'assets/js/cloud-config.js',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'assets/js/quiz-cloud.js',
+    'assets/js/quiz-editor.js',
+    'assets/js/bmi-reference.js',
+    'assets/js/bmi.js',
+    'assets/js/app.js',
+  ]);
   for (let page = 1; page <= 26; page++) assert.ok(fs.existsSync(path.join(root, `assets/images/page-${String(page).padStart(2, '0')}.jpg`)));
 });
 

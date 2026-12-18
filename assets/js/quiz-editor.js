@@ -4,6 +4,8 @@
 const QuizEditor = (() => {
   let draft = [];
   let dirty = false;
+  let cloudMode = false;
+  let controlsInitialized = false;
   let applyQuestions;
   const element = id => document.getElementById(`editor-${id}`);
 
@@ -110,16 +112,22 @@ const QuizEditor = (() => {
     element('add').disabled = draft.length >= 100;
   }
 
-  function apply() {
+  async function apply() {
     try {
       const questions = QuizStore.validate(draft);
-      const persisted = QuizStore.save(questions);
+      const persisted = cloudMode
+        ? (await QuizCloud.saveQuestions(questions), true)
+        : QuizStore.save(questions);
       applyQuestions(questions);
       // Keep further draft edits separate from the active quiz bank.
       draft = JSON.parse(JSON.stringify(questions));
       dirty = false;
-      element('save-state').textContent = persisted ? 'Tersimpan di peramban ini' : 'Aktif untuk sesi ini';
-      message(persisted ? 'Soal diterapkan dan tersimpan di peramban ini.' : QuizStore.getNotice(), !persisted);
+      element('save-state').textContent = cloudMode
+        ? 'Tersimpan dan dibagikan secara online'
+        : persisted ? 'Tersimpan di peramban ini' : 'Aktif untuk sesi ini';
+      message(cloudMode
+        ? 'Soal berhasil disimpan dan dibagikan kepada siswa.'
+        : persisted ? 'Soal diterapkan dan tersimpan di peramban ini.' : QuizStore.getNotice(), !persisted);
       render();
       return true;
     } catch (error) { message(error.message, true); return false; }
@@ -135,11 +143,9 @@ const QuizEditor = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function initialize(onApply) {
-    applyQuestions = onApply;
-    draft = QuizStore.load();
-    render();
-    if (QuizStore.getNotice()) message(QuizStore.getNotice(), true);
+  function bindEditorControls() {
+    if (controlsInitialized) return;
+    controlsInitialized = true;
     element('save').addEventListener('click', apply);
     element('add').addEventListener('click', () => {
       draft.push({ question: '', answers: ['', '', ''], correctAnswer: -1, explanation: '' });
@@ -155,12 +161,6 @@ const QuizEditor = (() => {
       try {
         download('cadangan-kuis.json', QuizStore.backup(draft), 'application/json');
         message('Cadangan draf diunduh. Gunakan Impor cadangan untuk membukanya kembali. Cadangan tidak otomatis menerapkan soal.');
-      } catch (error) { message(error.message, true); }
-    });
-    element('publish').addEventListener('click', () => {
-      try {
-        download('quiz-custom.js', QuizStore.projectScript(draft), 'text/javascript');
-        message('Berkas kuis diunduh. Ganti assets/js/quiz-custom.js dengan berkas ini sebelum membagikan folder proyek. Ekspor tidak otomatis menerapkan draf di peramban ini.');
       } catch (error) { message(error.message, true); }
     });
     element('import').addEventListener('change', async event => {
@@ -179,6 +179,81 @@ const QuizEditor = (() => {
     window.addEventListener('beforeunload', event => {
       if (dirty) { event.preventDefault(); event.returnValue = ''; }
     });
+  }
+
+  function showLogin(messageText = '') {
+    element('tools').classList.add('hidden');
+    element('login').classList.remove('hidden');
+    const form = element('login-form');
+    form.classList.toggle('hidden', !QuizCloud.isOwnerConfigured());
+    element('auth-status').textContent = messageText || (QuizCloud.isOwnerConfigured()
+      ? ''
+      : 'Pengaturan koneksi dan akun pemilik belum lengkap.');
+  }
+
+  async function openCloudEditor() {
+    cloudMode = true;
+    draft = await QuizCloud.loadQuestions() || QuizStore.defaults();
+    dirty = false;
+    element('login').classList.add('hidden');
+    element('tools').classList.remove('hidden');
+    element('save-state').textContent = 'Bank soal online siap dikelola';
+    bindEditorControls();
+    render();
+  }
+
+  async function initialize(onApply) {
+    applyQuestions = onApply;
+    bindEditorControls();
+
+    const cloudAvailable = typeof QuizCloud !== 'undefined' && QuizCloud.isConfigured();
+    if (!cloudAvailable) {
+      if (typeof QuizCloud === 'undefined' || window.location?.protocol === 'file:') {
+        cloudMode = false;
+        draft = QuizStore.load();
+        element('logout').classList.add('hidden');
+        element('login').classList.add('hidden');
+        element('tools').classList.remove('hidden');
+        render();
+        if (QuizStore.getNotice()) message(QuizStore.getNotice(), true);
+      } else {
+        showLogin('Koneksi database kuis belum disiapkan. Pengelola perlu melengkapi pengaturan Supabase.');
+      }
+      return;
+    }
+
+    showLogin();
+    if (!QuizCloud.isOwnerConfigured()) return;
+
+    element('login-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = element('login-submit');
+      button.disabled = true;
+      element('auth-status').textContent = 'Memeriksa akun…';
+      try {
+        await QuizCloud.signIn(element('email').value.trim(), element('password').value);
+        element('password').value = '';
+        await openCloudEditor();
+      } catch (error) {
+        element('auth-status').textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    element('logout').addEventListener('click', async () => {
+      if (!canLeave()) return;
+      try {
+        await QuizCloud.signOut();
+        dirty = false;
+        showLogin('Kamu sudah keluar dari pengelola kuis.');
+      } catch (error) { message(error.message, true); }
+    });
+
+    try {
+      if (await QuizCloud.getOwnerSession()) await openCloudEditor();
+    } catch (error) {
+      showLogin(error.message);
+    }
   }
 
   return { initialize, canLeave };

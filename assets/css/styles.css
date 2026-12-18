@@ -524,22 +524,9 @@ footer {
   right: 15px;
 }
 
-details {
-  margin-top: 24px;
-  font-size: 12px;
-}
-
 summary {
   cursor: pointer;
   color: var(--blue);
-}
-
-.transcript {
-  white-space: pre-wrap;
-  color: #536a7e;
-  max-height: 280px;
-  overflow: auto;
-  padding-top: 12px;
 }
 
 /* Desktop reader sizing */

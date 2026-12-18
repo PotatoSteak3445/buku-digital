@@ -1,6 +1,6 @@
 # Project handoff — Interactive nutrition booklet
 
-Last updated: 17 December 2026 (Asia/Jakarta).
+Last updated: 18 December 2026 (Asia/Jakarta).
 
 This is the continuity document for a future assistant or developer. Read this before changing the project, then inspect the current source files. It records the conversation, decisions, implementation, and verification limits; it is not a claim that every feature has been tested in a real browser.
 
@@ -24,7 +24,7 @@ The key usability requirement is that the friend can **double-click `index.html`
 
 Originally, the user suggested PHP/HTML and a single file. The assistant explained that PHP requires a server and chose static HTML/CSS/JavaScript. The user later clarified that multiple files are completely fine: only the opening workflow needs to remain simple. **Do not treat single-file packaging as a current requirement.**
 
-Current scope is a local, offline project. There is no requested hosting, publication, backend, authentication, database, or deployment.
+Initial scope was a local, offline project. The user has since approved GitHub Pages hosting with an online Supabase database and owner authentication for shared quiz edits; the scaffold and setup guide are recorded in section 23. The real Supabase project still needs to be created/configured by the user, so cloud sync is not live yet.
 
 ## 3. Workspace and source material
 
@@ -56,7 +56,7 @@ The screenshot was originally attached at `/tmp/codex-clipboard-FUqZbG.png`. Tha
 - Inspected PDF metadata and extracted its text using `pdfinfo` and `pdftotext -layout`.
 - Rendered all PDF pages into JPGs with `pdftoppm`.
 - Initially generated a self-contained `index.html`, approximately 6.6 MB, with inline CSS, JavaScript, and 26 base64-encoded page images.
-- Added the reader, responsive layout, chapter navigation, text transcript, quiz, fullscreen, zoom, and reading-position persistence.
+- Added the reader, responsive layout, chapter navigation, quiz, fullscreen, zoom, and reading-position persistence. (The expandable page transcript was later removed; see section 22.)
 - Added Indonesian usage instructions in `PETUNJUK.txt`.
 - A generated JavaScript string initially had a newline escaping syntax error; it was corrected and syntax checks passed before handoff.
 
@@ -133,7 +133,6 @@ There is no package manager setup, required build step, framework, PDF rendering
 - Zoom runs from 100% to 200%, in 25-point steps, with a reset button. Zoomed content can scroll.
 - Fullscreen is offered only when `document.fullscreenEnabled` is available; failures produce Indonesian feedback.
 - Reading progress bar and Indonesian live status message.
-- Expandable “Baca teks halaman ini” transcript uses extracted PDF text for the visible page(s).
 - Local storage key `booklet-page` saves/restores the zero-based reading position. Storage failures do not block use.
 - Unduh PDF links to the original PDF beside `index.html`.
 - Quiz defaults to the original four questions, with answer highlighting, explanatory feedback, score and retry. A local authoring screen now supports custom banks (section 15). Each question can score only once.
@@ -189,7 +188,7 @@ These answers repeat the supplied booklet; the work did not independently valida
 
 ### Content data
 
-`BOOKLET_PAGES` is an array of `{ image, text }` objects. `image` is relative to `index.html`, for example `assets/images/page-01.jpg`. `text` is the extracted transcript.
+`BOOKLET_PAGES` is an array of `{ image, text }` objects. `image` is relative to `index.html`, for example `assets/images/page-01.jpg`. `text` is a short accessible description used in the page image's alt text; it is not shown as a transcript in the interface.
 
 `BOOKLET_CHAPTERS` contains `{ icon, title, page }` objects. Keep entries in ascending page order. `page: 0` points to PDF page 1.
 
@@ -204,7 +203,7 @@ Key functions:
 - `restorePage()` / `savePage()`: optional local storage persistence.
 - `pagesPerView()` / `lastVisiblePage()`: desktop versus phone calculations.
 - `buildNavigation()`: generates chapter buttons and page selector options.
-- `renderReader()`: page images, transcript, progress, button states, active chapter, saved position.
+- `renderReader()`: page images, progress, button states, active chapter, saved position.
 - `goToPage()`, `nextPage()`, `previousPage()`: bounded navigation.
 - `showView()`: switches reader, quiz, and about panels; handles Materi's jump.
 - `setZoom()` / `toggleFullscreen()`: reader display controls.
@@ -221,9 +220,9 @@ Theme variables live in `:root`, including `--blue`, `--ink`, `--muted`, `--line
 
 ### Replacing content
 
-The reader displays raster page images, not editable HTML versions of the PDF layouts. Changing the transcript does not change text printed inside the JPG. Replacing the PDF alone does not regenerate anything.
+The reader displays raster page images, not editable HTML versions of the PDF layouts. Changing a page's accessible description does not change text printed inside its JPG. Replacing the PDF alone does not regenerate anything.
 
-To update a page, replace its JPG and update its transcript. If page order/count changes, update chapter indexes, quiz page references, and any fixed page-count or explanatory text in `index.html` as needed. Some reader counts are dynamic, but the about section still explicitly says 26 pages.
+To update a page, replace its JPG and update its accessible description in `BOOKLET_PAGES`. If page order/count changes, update chapter indexes, quiz page references, and any fixed page-count or explanatory text in `index.html` as needed. Some reader counts are dynamic, but the about section still explicitly says 26 pages.
 
 ## 9. Opening and sharing
 
@@ -265,7 +264,7 @@ These are observations or possible follow-ups, not additional user requests:
 - The PDF's internal table-of-contents artwork is an image, not individually clickable chapter links. The external sidebar provides chapter navigation.
 - No browser-native in-book full-text search, annotation, PDF upload/replacement interface, user accounts, analytics, or backend exists.
 - Quiz state is in memory and resets on reload; only the reading page is persisted.
-- There is no persistent PDF page-regeneration script in the project (the new BMI reference regeneration script is unrelated). Initial rendering used Poppler tools; page images and transcript data are already saved in the project.
+- There is no persistent PDF page-regeneration script in the project (the new BMI reference regeneration script is unrelated). Initial rendering used Poppler tools; page images and accessible page descriptions are already saved in the project.
 
 For a future PDF refresh, the original rendering approach was:
 
@@ -451,12 +450,12 @@ Deferred script order is now: **content.js → quiz-custom.js → quiz-store.js 
 
 ### Current next-session guidance
 
-The visual refresh and requested editor/reset features are implemented. Continue from these files; do not revert to the original fixed four-question-only quiz. Keep English replies, Indonesian product copy, readable separated source, direct offline opening, and update this handoff whenever making further changes. The main remaining verification gap is real desktop/mobile browser QA.
+Keep English replies, Indonesian product copy, readable separated source, and update this handoff whenever making changes. The owner-only cloud editor is scaffolded but not connected until Supabase project URL, publishable key, and owner UUID are entered and the SQL setup is run. See `SUPABASE_SETUP.md` and section 23. Don't expose a service-role key. Browser QA and validation of the actual hosted Supabase policies remain pending.
 
 
 ## 20. Book-like page turning (17 December 2026)
 
-The user asked for the booklet pages to visibly flip like a physical book. Added a two-sided, CSS 3D page overlay to the existing reader. Next navigation turns the right-hand page around the center spine on wide layouts; previous navigation turns the left-hand page back. At tablet/phone widths, where the layout displays one page at a time, the single visible page turns at its outer edge. Once the animation finishes, the existing reader state, page selector, transcript, progress, and saved reading position update to the destination spread.
+The user asked for the booklet pages to visibly flip like a physical book. Added a two-sided, CSS 3D page overlay to the existing reader. Next navigation turns the right-hand page around the center spine on wide layouts; previous navigation turns the left-hand page back. At tablet/phone widths, where the layout displays one page at a time, the single visible page turns at its outer edge. Once the animation finishes, the existing reader state, page selector, progress, and saved reading position update to the destination spread.
 
 Implementation:
 
@@ -522,3 +521,32 @@ The user asked for the overall site to feel cuter and more fun for SMA students.
 ## 21. Synchronized destination pages after a flip (17 December 2026)
 
 The user supplied a screen recording that showed the earlier fix still allowed a mixed spread: it waited for destination images after the animation ended, leaving page 7 visible beside old page 6 until page 8 was ready. Adjacent spreads are prefetched after each render, preload promises are cached, and navigation waits for turn/destination images to decode before starting the animation. A follow-up report showed that this still left the old opposite page under the turning sheet. The latest change stages the destination's opposite page beneath the sheet before the animation begins: next turns stage the new right page under the current right leaf; previous turns stage the new left page under the current left leaf. The turning sheet masks this staged update and reveals the new spread during the animation. Image load errors resolve preload rather than blocking navigation indefinitely. No tests or browser checks were run; recheck the supplied use case in a real browser.
+
+
+## 22. Removed the reader text transcript (18 December 2026)
+
+The user asked to remove “Baca teks halaman ini” because it was not useful. Removed the expandable transcript from `index.html`, removed transcript rendering from `assets/js/app.js`, and deleted the reader-only transcript/details styling from `assets/css/styles.css` and `assets/css/theme.css`. The `text` fields in `BOOKLET_PAGES` remain because they provide accessible descriptions for each page image's alt text. Updated the README and current project descriptions accordingly. BMI reference details remain in place. No tests or browser checks were run.
+
+
+## 23. Owner-only shared quiz on GitHub Pages (18 December 2026)
+
+### User request and design
+
+The user wants students to have no visible quiz-management button, while the owner can open `https://potatosteak3445.github.io/buku-digital/#editor`, sign in, edit questions, and share them with students. They accepted that the hosted editor and shared quiz need internet. The editor URL is convenient routing only; the security boundary is owner authentication plus Supabase Row Level Security.
+
+### Changes prepared
+
+- Removed quiz-management controls from quiz/results and the footer. The `#editor` route remains direct-link only.
+- Added a login form and owner-only editor wrapper. On GitHub Pages the editor is hidden until cloud login succeeds; students can still read the quiz without accounts. Direct `file://` use retains the local browser editor if cloud settings are blank.
+- Added `assets/js/quiz-cloud.js` using the Supabase JS client: public quiz-bank reads, password sign-in, owner UUID check, save/upsert, logout, and persisted session.
+- Added blank public settings in `assets/js/cloud-config.js`. Only project URL, publishable key, and owner UUID belong here. The publishable key and owner UUID are public; never add a service-role/secret key.
+- Added `supabase/setup.sql` for a singleton JSONB quiz bank, public read policy, and authenticated write policies that check a private `quiz_admins` allow-list through a security-definer function.
+- Added `SUPABASE_SETUP.md` with project/user creation, SQL, config, and publish steps. The hosted app loads Supabase JS from jsDelivr; online quiz read/write requires internet. The reader and BMI references remain local assets.
+- App fetches the shared bank at startup when configured; if the online read fails, it shows bundled defaults with a warning. Owner saves update the in-memory quiz and shared database. Local mode continues to use local storage.
+- Updated `README.md` and `PETUNJUK.txt` for the new owner-only workflow.
+
+### Not yet live / required from owner
+
+No remote Supabase project was provisioned from this workspace. The user created a Supabase project and owner Auth user and supplied UUID `f7fabb16-5450-44cc-83a1-be1d5108ddcf`, publishable key, and Project URL `https://pulmmotehvpvdkfjtoco.supabase.co`. All three public connection values are now in `assets/js/cloud-config.js`, and the UUID is in the final insert of `supabase/setup.sql`, so running the full SQL script registers the owner. The user still needs to run the setup SQL in the Supabase Dashboard and deploy the updated files. Do not ask for or put the project database password or service-role key into this repository.
+
+No tests or browser checks were run for this integration. Updated the existing static dependency-order expectation in `tests/bmi.test.cjs`, but the simulated fixtures do not exercise Supabase. Before deployment, verify JS syntax, test RLS for anonymous read and owner-only write, and test the login/save/refresh flow on the real GitHub Pages origin. Do not claim the shared database is active until those steps are complete.

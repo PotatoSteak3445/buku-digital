@@ -1,10 +1,10 @@
 # Interactive nutrition booklet
 
-An offline booklet for Indonesian high-school students. The interface and learning content are in Indonesian.
+An interactive booklet for Indonesian high-school students. The local copy remains usable offline; the GitHub Pages version uses an online Supabase database for shared quiz questions and needs internet for the online quiz/editor.
 
 ## Open the project
 
-Double-click **index.html** and open it in a modern browser. No PHP, server, internet connection, installation, or terminal is needed.
+For the local copy, double-click **index.html** and open it in a modern browser. No PHP, local server, installation, or terminal is needed. The shared quiz features on GitHub Pages require internet and Supabase setup; see [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
 Keep the folder together when sharing it. Sending only `index.html` will no longer include its images, styles, or scripts.
 
@@ -17,8 +17,12 @@ Keep the folder together when sharing it. Sending only `index.html` will no long
 | `assets/css/theme.css` | Modern visual theme, typography, shared components, editor and responsive polish |
 | `assets/js/content.js` | Page data, chapter links, and the original four default questions |
 | `assets/js/quiz-custom.js` | Optional exported question bank distributed with the project |
-| `assets/js/quiz-store.js` | Bank validation, local saving, JSON backups and portable JS export |
-| `assets/js/quiz-editor.js` | Authoring interface, draft editing, add/remove/reset actions |
+| `assets/js/quiz-store.js` | Question-bank validation and local JSON backup helpers |
+| `assets/js/cloud-config.js` | Public Supabase URL/key and owner account UUID placeholders |
+| `assets/js/quiz-cloud.js` | Shared database reads, owner sign-in and quiz saving |
+| `assets/js/quiz-editor.js` | Owner login and question editing interface |
+| `supabase/setup.sql` | Database schema and read/write access policies |
+| `SUPABASE_SETUP.md` | Database setup and publishing guide |
 | `assets/js/bmi-reference.js` | Local WHO 2007 monthly reference data (generated from CSV) |
 | `assets/js/bmi.js` | BMI validation, calculation, teen BMI-for-age interpretation, and form behavior |
 | `assets/data/` | WHO reference CSV extracts and source/method documentation |
@@ -37,21 +41,21 @@ Keep the folder together when sharing it. Sending only `index.html` will no long
 
 **Change a chapter:** edit an object in `BOOKLET_CHAPTERS` in `content.js`. `page` is an array index: `0` means PDF page 1, `7` means PDF page 8. Keep chapters in ascending page order.
 
-**Change a quiz question:** use the **Kelola Kuis** editor, linked from the quiz screen and page footer. To edit developer defaults directly, edit `QUIZ_QUESTIONS` in `content.js`. Saved/custom banks take precedence over defaults. `correctAnswer` is also zero-based: `0` selects the first answer, `1` the second, and so on. Question counts and final scores adapt automatically.
+**Change a quiz question:** the owner opens `https://potatosteak3445.github.io/buku-digital/#editor`, signs in, and saves edits to the shared database. Students have no editor button. To edit the original fallback bank, edit `QUIZ_QUESTIONS` in `content.js`. `correctAnswer` is zero-based.
 
-**Replace a booklet page:** replace its JPG in `assets/images`, keeping the filename. Also update its `text` entry in `BOOKLET_PAGES` so the “Baca teks halaman ini” section matches. You can add or remove page entries, but update chapter targets and quiz page references accordingly.
+**Replace a booklet page:** replace its JPG in `assets/images`, keeping the filename. Also update its `text` entry in `BOOKLET_PAGES`; this supplies a short accessible description for the page image. You can add or remove page entries, but update chapter targets and quiz page references accordingly.
 
-Replacing the PDF alone does not update the reader: its pages are separate JPG images. The visible booklet text is part of those images; editing `text` changes only the expandable text transcript.
+Replacing the PDF alone does not update the reader: its pages are separate JPG images. The visible booklet text is part of those images; editing `text` changes only the image's accessible description.
 
 ## How the code runs
 
 1. The browser reads `index.html` and loads `styles.css`.
-2. Deferred scripts run in order: `content.js`, `quiz-custom.js`, `quiz-store.js`, `quiz-editor.js`, `bmi-reference.js`, `bmi.js`, then `app.js`. Data and calculator functions are defined before the interface initializes.
+2. Deferred scripts run in order: `content.js`, `quiz-custom.js`, `quiz-store.js`, `cloud-config.js`, Supabase JS, `quiz-cloud.js`, `quiz-editor.js`, `bmi-reference.js`, `bmi.js`, then `app.js`.
 3. `buildNavigation()` creates chapter buttons and the page selector.
 4. `renderReader()` displays the current pages; `goToPage()` changes the reading position.
 5. `renderQuiz()` displays a question; `submitAnswer()` checks it and updates the score.
 
-Regular script tags and relative image paths are intentional. JavaScript modules and `fetch()` can encounter browser restrictions when opening local files directly.
+The Supabase client is loaded from jsDelivr for hosted online quiz access. The rest of the site uses local project assets. A local `file://` copy keeps its browser-local quiz behavior when cloud settings are not configured.
 
 The desktop layout shows two pages; phones show one. Saved reading position depends on whether the browser permits local storage. Fullscreen is shown only when supported.
 
@@ -83,26 +87,18 @@ The eleven tests cover BMI arithmetic, WHO worked examples, 218 monthly rows aga
 
 ## Quiz editor and sharing your own questions
 
-Open **Kelola soal** in the quiz or **Kelola Kuis** in the footer. This opens the authoring screen at `index.html#editor`; it remains within the same file so browser-local saves work consistently without a server.
+The student pages do not show a quiz-management button. The owner opens `https://potatosteak3445.github.io/buku-digital/#editor` and signs in with the owner account. The direct URL is not the security control: Supabase Auth checks the owner, and database Row Level Security separately limits who can write.
 
 1. Edit a question, its answer choices, the correct-answer radio button, and optional explanation.
 2. Use **Tambah soal**, **Tambah pilihan**, or **Hapus** as needed (1–100 questions, 2–6 answers each). Empty questions/choices, duplicate answers, and missing correct answers cannot be applied.
-3. Select **Simpan & terapkan**. The quiz restarts using the new bank. Unsaved drafts do not affect the active quiz.
-4. **Pulihkan soal bawaan** asks for confirmation, replaces the bank/draft with the original four questions, applies them, and saves the reset in this browser. It never edits or deletes `content.js`. Download a backup first to preserve custom work.
+3. Select **Simpan & terapkan**. The quiz restarts using the new bank, which students load from Supabase. Unsaved drafts do not affect the active quiz.
+4. **Pulihkan soal bawaan** asks for confirmation, then saves the original four questions to the shared database. Download a backup first to preserve custom work.
 
-**Local save:** edits are saved under `booklet-quiz-v1` when storage is permitted, and survive reload in the same browser/file location. Storage failures are reported; the edited bank still works in that session. Browser storage is not part of the project folder and does not follow copies or ZIPs.
+**Database access:** students can read the shared question bank without accounts. Only the UUID added to `quiz_admins` can insert or update the bank. Policies are in `supabase/setup.sql`; configure the project as described in `SUPABASE_SETUP.md`.
 
 **Personal backup:** **Unduh cadangan JSON** downloads the current valid draft; **Impor cadangan** loads it as a draft, which you must apply. Exporting is not the same as applying. Imports validate version, size (up to 1 MB), and every question before replacing the draft.
 
-**Distribute the edited quiz:** choose **Unduh kuis untuk proyek**, then manually replace `assets/js/quiz-custom.js` with the downloaded file of that name. Share the whole project folder. No code editing is needed. The editor cannot silently write directly to disk from a normal offline browser page.
-
-Bank precedence on opening: saved bank in this browser → valid `quiz-custom.js` bank → original `content.js` defaults. Someone who already has local edits will keep them even if the bundled JS changes; to update that browser explicitly, import your JSON backup and apply it. To preview a newly bundled bank without old local edits, use a fresh browser profile or a new project location where storage is separate.
-
-Do not rename `quiz-custom.js` or delete its script tag. Its initial value is `null`, preserving the original four questions. Import only JSON backups; the exported JS is for placing in the project, not the import field. Questions/explanations are displayed with `textContent`, so HTML-looking content is treated as text.
-
-This is a local authoring tool, not an authenticated administration area. Anyone with this project copy can open it. There is no hosting, account, password, or server database.
-
-Run editor checks with `node tests/quiz-editor.test.cjs`. Six tests cover active/draft separation, persistence/reload/reset, additions/deletions, validation, correct answers, backup roundtrips, portable JS exports, inert script-like text, imports, cancellation, blocked storage, and corrupt stored data. The existing 11 IMT checks also pass. Shared simulated browser fixtures are in `tests/helpers/interface.cjs`; real visual/browser QA remains pending.
+The owner authentication and database are online and need internet. The local `file://` copy can still use the browser-local editor, but those local edits do not sync to GitHub Pages. Questions and explanations are inserted with `textContent`, so HTML-looking content is treated as text.
 
 ## Visual styling
 
@@ -117,14 +113,6 @@ Chrome/Edge/Firefox-style Ctrl-wheel pinch events and Safari/WebKit gesture even
 
 Implementation references: [MDN wheel events](https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event), [Apple GestureEvent scaling](https://developer.apple.com/documentation/webkitjs/gestureevent/1632653-scale). These links are documentation only, not runtime dependencies.
 
-**Offline:** reading, images, quiz, editor, imports/exports, calculator, and reference data all run locally. Only visiting the external health reference links requires internet. Static inspection found all HTML runtime assets local, no remote CSS resources, and no JavaScript network requests.
+**Offline/local mode:** booklet pages, calculator, and fallback quiz remain in the project. The online quiz/editor uses Supabase and the Supabase client CDN. Changes made in local mode are browser-only and do not affect students.
 
-**Important sharing distinction:** saving quiz edits in your browser does not write them into the project directory. To make your added questions appear for a fresh recipient:
-
-1. Open Kelola Kuis, finish your questions, and select **Simpan & terapkan**.
-2. Select **Unduh kuis untuk proyek**. Copy the downloaded `quiz-custom.js` into `assets/js/`, replacing the existing file with that exact name.
-3. Send the entire folder (or ZIP). The recipient extracts it and opens `index.html`.
-
-If the recipient has already saved a different bank locally, import/apply your JSON backup to replace it explicitly. The editor now states this distinction after saving and provides numbered sharing instructions. Browser security prevents silently overwriting project files; there is no automatic disk synchronization.
-
-Tests: `node tests/reader-zoom.test.cjs` (5), `node tests/quiz-editor.test.cjs` (6), `node tests/bmi.test.cjs` (11): **22 passed**. The sharing test simulates a fresh recipient using the exported script independently of the sender's browser storage. Geometry and synthetic gesture tests cover anchoring and both event paths, not real browser rendering/hardware.
+Before the cloud integration, `node tests/reader-zoom.test.cjs` (5), `node tests/quiz-editor.test.cjs` (6), and `node tests/bmi.test.cjs` (11) passed: **22 tests**. Those simulated tests do not cover Supabase Auth, database policies, or real browser rendering. The cloud integration has not been tested yet.

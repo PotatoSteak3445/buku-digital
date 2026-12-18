@@ -1,5 +1,5 @@
-// Reader behavior. Edit content.js to change chapters, page text, or quiz questions.
-// No imports or fetch(): regular scripts let index.html work by double-clicking it.
+// Reader behavior. Edit content.js to change chapters and default quiz questions.
+// Regular scripts preserve double-click local use; hosted shared quizzes use Supabase.
 'use strict';
 
 const getElement = (id) => document.getElementById(id);
@@ -7,7 +7,10 @@ const mobileLayout = window.matchMedia('(max-width: 600px)');
 const lastPage = BOOKLET_PAGES.length - 1;
 const storageKey = 'booklet-page';
 const imagePreloads = new Map();
-let quizQuestions = QuizStore.load();
+const cloudQuizEnabled = typeof QuizCloud !== 'undefined' && QuizCloud.isConfigured();
+let quizQuestions = cloudQuizEnabled ? QuizStore.defaults() : QuizStore.load();
+let quizLoading = cloudQuizEnabled;
+let quizLoadWarning = '';
 const state = {
   page: restorePage(),
   zoom: 100,
@@ -17,6 +20,16 @@ const state = {
   answered: false,
   turning: false,
 };
+
+if (quizLoading) {
+  QuizCloud.loadQuestions()
+    .then((questions) => { if (questions) quizQuestions = questions; })
+    .catch(() => { quizLoadWarning = 'Kuis online belum dapat dimuat. Soal bawaan ditampilkan sementara.'; })
+    .finally(() => {
+      quizLoading = false;
+      renderQuiz();
+    });
+}
 
 // Reading position is optional: some browsers block storage for local files.
 function restorePage() {
@@ -89,13 +102,6 @@ function renderReader() {
   }
 
   getElement('pageSelect').value = state.page;
-  getElement('transcript').textContent = BOOKLET_PAGES.slice(state.page, endPage + 1)
-    .map((page, index) => {
-      const text = page.text || 'Tidak ada teks yang dapat diekstrak pada halaman ini.';
-      return `Halaman ${state.page + index + 1} PDF\n${text}`;
-    })
-    .join('\n\n');
-
   const progress = ((endPage + 1) / BOOKLET_PAGES.length) * 100;
   getElement('bar').style.width = `${progress}%`;
   getElement('progress').setAttribute('aria-valuenow', endPage + 1);
@@ -429,18 +435,6 @@ function bindKeyboardAndSwipe() {
 
 
 // Keep quiz management separate from question and answer content.
-function addQuizManagementButton(panel) {
-  const toolbar = document.createElement('div');
-  toolbar.className = 'quiz-management';
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'quiz-management-button';
-  button.textContent = '⚙  Kelola soal';
-  button.addEventListener('click', () => showView('editor'));
-  toolbar.append(button);
-  panel.append(toolbar);
-}
-
 // Quiz feedback is shown once per question to prevent duplicate scoring.
 function submitAnswer(answerIndex) {
   if (state.answered) return;
@@ -461,6 +455,11 @@ function submitAnswer(answerIndex) {
 function renderQuiz() {
   const panel = getElement('quiz-view');
   state.answered = false;
+  if (quizLoading) {
+    panel.innerHTML = '<p role="status">Memuat kuis…</p>';
+    return;
+  }
+
   if (state.question === quizQuestions.length) {
     panel.innerHTML = `
       <p class="eyebrow">KUIS SELESAI</p>
@@ -474,7 +473,12 @@ function renderQuiz() {
       state.score = 0;
       renderQuiz();
     });
-    addQuizManagementButton(panel);
+    if (quizLoadWarning) {
+      const warning = document.createElement('p');
+      warning.className = 'editor-status error-message';
+      warning.textContent = quizLoadWarning;
+      panel.prepend(warning);
+    }
     return;
   }
 
@@ -503,7 +507,12 @@ function renderQuiz() {
     state.question += 1;
     renderQuiz();
   });
-  addQuizManagementButton(panel);
+  if (quizLoadWarning) {
+    const warning = document.createElement('p');
+    warning.className = 'editor-status error-message';
+    warning.textContent = quizLoadWarning;
+    panel.prepend(warning);
+  }
 }
 
 // Startup: deferred scripts run after the HTML has been parsed.

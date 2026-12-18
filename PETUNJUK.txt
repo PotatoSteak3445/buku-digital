@@ -32,26 +32,24 @@ Nomor navigasi memakai urutan PDF, bukan nomor cetak.
 Mengganti PDF saja tidak memperbarui gambar dan teks dalam pembaca.
 Panduan pengembangan lebih lengkap tersedia di README.md.
 
-MENGELOLA SOAL KUIS
+MENGELOLA SOAL KUIS (PEMILIK)
 
-1. Buka Kuis, lalu pilih Kelola soal. Bisa juga melalui Kelola Kuis di footer.
+1. Pemilik membuka https://potatosteak3445.github.io/buku-digital/#editor
+   lalu masuk dengan akun yang telah dibuat di Supabase.
 2. Edit pertanyaan, isi 2–6 pilihan, tandai satu jawaban benar, dan isi
-   penjelasan bila perlu. Tambah soal atau hapus soal sesuai kebutuhan.
-3. Pilih Simpan & terapkan. Soal aktif akan diganti dan kuis dimulai ulang.
-4. Simpanan hanya berlaku pada peramban/lokasi berkas ini. Jika penyimpanan
-   ditolak peramban, aplikasi memberi tahu dan soal hanya aktif untuk sesi itu.
-5. Unduh cadangan JSON untuk menyimpan draf. Impor cadangan memuat draf;
-   pilih Simpan & terapkan untuk mengaktifkannya.
-6. Untuk membagikan soal kepada pengguna lain, pilih Unduh kuis untuk proyek.
-   Ganti assets/js/quiz-custom.js dengan berkas unduhan tersebut, lalu bagikan
-   seluruh folder. Jika penerima sudah punya soal tersimpan, impor cadangan
-   JSON dan terapkan untuk menggantinya secara eksplisit.
-7. Pulihkan soal bawaan mengembalikan empat soal awal setelah konfirmasi.
+   penjelasan bila perlu. Tambah atau hapus soal sesuai kebutuhan.
+3. Pilih Simpan & terapkan. Soal tersimpan di database online dan dapat
+   dibaca siswa melalui halaman Kuis setelah dimuat ulang.
+4. Gunakan Unduh cadangan JSON untuk menyimpan salinan pribadi. Impor
+   cadangan memuatnya sebagai draf; pilih Simpan & terapkan untuk menyimpan.
+5. Pulihkan soal bawaan mengembalikan empat soal awal setelah konfirmasi.
    Unduh cadangan dahulu jika ingin menyimpan soal buatanmu.
+6. Pilih Keluar setelah selesai mengelola soal.
 
-Berkas ekspor mengikuti draf yang terlihat; mengunduh tidak otomatis
-menerapkannya. Perubahan draf belum memengaruhi kuis sampai diterapkan.
-Editor bersifat lokal dan dapat dibuka siapa pun yang memiliki proyek ini.
+Siswa tidak melihat tombol pengelolaan. Akses editor dilindungi login dan
+aturan akses database; alamat editor saja tidak memberi izin mengubah soal.
+Database Supabase dan pengaturan GitHub Pages perlu disiapkan terlebih dahulu;
+lihat SUPABASE_SETUP.md.
 
 MEMPERBESAR BUKU DAN PENGGUNAAN OFFLINE
 
@@ -59,9 +57,7 @@ MEMPERBESAR BUKU DAN PENGGUNAAN OFFLINE
   Alternatif: tahan Ctrl sambil menggulir roda tetikus di atas buku.
 - Gulir biasa untuk melihat bagian buku yang diperbesar. Tombol ↺ kembali
   ke ukuran pas. Dukungan gerakan mengikuti peramban dan pengaturan perangkat.
-- Membaca, kuis, editor, dan kalkulator berfungsi tanpa internet.
-  Membuka tautan sumber eksternal memerlukan internet.
-- Menyimpan kuis di peramban TIDAK otomatis mengubah berkas proyek.
-  Sebelum mengirim folder: Unduh kuis untuk proyek, ganti
-  assets/js/quiz-custom.js dengan hasil unduhan, lalu kirim seluruh folder.
-  Dengan langkah ini, penerima baru akan melihat soal yang kamu tambahkan.
+- Versi folder lokal: buku, kalkulator, dan kuis bawaan dapat dibuka tanpa
+  server lokal. Pengeditan lokal hanya tersimpan pada peramban tersebut.
+- Versi GitHub Pages: kuis bersama dan editor pemilik memerlukan internet
+  untuk membaca atau menyimpan ke Supabase.

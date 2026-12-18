@@ -10,6 +10,9 @@
     <script defer src="assets/js/content.js"></script>
     <script defer src="assets/js/quiz-custom.js"></script>
     <script defer src="assets/js/quiz-store.js"></script>
+    <script defer src="assets/js/cloud-config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="assets/js/quiz-cloud.js"></script>
     <script defer src="assets/js/quiz-editor.js"></script>
     <script defer src="assets/js/bmi-reference.js"></script>
     <script defer src="assets/js/bmi.js"></script>
@@ -104,46 +107,49 @@
           </div>
           <p aria-live="polite" class="welcome" id="status">
           </p>
-          <details>
-            <summary>Baca teks halaman ini</summary>
-            <div class="transcript" id="transcript">
-            </div>
-          </details>
         </section>
         <!-- Quiz questions and results are rendered by app.js -->
         <section aria-label="Kuis pengetahuan" class="panel hidden" id="quiz-view">
         </section>
-        <!-- Authoring screen shares this document so local-file storage is consistent. -->
+        <!-- Direct-link owner editor; Supabase Auth and database policies protect edits. -->
         <section class="panel editor-panel hidden" id="editor-view" aria-labelledby="editor-title">
           <div class="editor-heading">
             <div><p class="eyebrow">RUANG PENYUSUN</p><h2 id="editor-title">Kuis versimu, cara belajarmu.</h2>
               <p>Susun pertanyaan yang paling sesuai dengan materi bukumu.</p></div>
             <a class="bmi-secondary" href="#quiz">Buka kuis</a>
           </div>
+          <div class="editor-login hidden" id="editor-login">
+            <h3>Masuk sebagai pengelola</h3>
+            <p>Soal hanya dapat diubah oleh akun pemilik yang terdaftar.</p>
+            <form id="editor-login-form">
+              <label class="editor-field" for="editor-email">Email pemilik<input autocomplete="username" id="editor-email" name="email" type="email" required></label>
+              <label class="editor-field" for="editor-password">Kata sandi<input autocomplete="current-password" id="editor-password" name="password" type="password" required></label>
+              <button class="primary" type="submit" id="editor-login-submit">Masuk</button>
+            </form>
+            <p class="editor-status" id="editor-auth-status" role="status" aria-live="polite"></p>
+          </div>
+          <div id="editor-tools" class="hidden">
           <div class="editor-guide">
             <strong>Mulai dari soal yang sudah ada.</strong>
             <p>Edit pertanyaan dan pilihan, tandai jawaban benar, lalu pilih <b>Simpan &amp; terapkan</b>. Kamu bisa menambah hingga 100 soal, masing-masing dengan 2–6 pilihan.</p>
-            <p>Simpan &amp; terapkan menyimpan soal di peramban ini, bukan ke folder proyek. Menyalin folder saja belum membawa perubahan soal. Untuk dibagikan, pilih <b>Unduh kuis untuk proyek</b> dan ganti <b>assets/js/quiz-custom.js</b> dengan hasil unduhan sebelum mengirim seluruh folder. Untuk cadangan pribadi, gunakan JSON.</p>
+            <p>Setelah disimpan, soal online akan langsung tersedia bagi para siswa. Gunakan cadangan JSON untuk menyimpan salinan pribadi.</p>
           </div>
           <div class="editor-toolbar">
             <div><strong id="editor-count"></strong><p id="editor-save-state">Bank soal aktif siap diedit</p></div>
-            <button class="primary" id="editor-save" type="button">Simpan &amp; terapkan</button>
+            <div><button class="primary" id="editor-save" type="button">Simpan &amp; terapkan</button> <button class="bmi-secondary" id="editor-logout" type="button">Keluar</button></div>
           </div>
           <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
           <div id="editor-list"></div>
           <button class="bmi-secondary" id="editor-add" type="button">Tambah soal</button>
           <div class="editor-files">
-            <h3>Bagikan soal bersama folder proyek</h3>
-            <ol class="editor-share-steps"><li>Pilih <b>Unduh kuis untuk proyek</b>.</li><li>Salin berkas unduhan <b>quiz-custom.js</b> ke folder <b>assets/js/</b> dan ganti berkas lama dengan nama yang sama.</li><li>Kirim seluruh folder proyek. Penerima membuka <b>index.html</b> untuk melihat soal yang disertakan.</li></ol>
-            <p>Jika penerima sudah punya soal tersimpan di peramban, impor cadangan JSON lalu terapkan untuk mengganti simpanan tersebut.</p>
             <h3>Cadangan dan pemulihan</h3>
-            <p>Cadangan dan berkas proyek mengikuti draf yang sedang tampil. Lengkapi soal sebelum mengunduh.</p>
+            <p>Cadangan JSON mengikuti draf yang sedang tampil. Lengkapi soal sebelum mengunduh.</p>
             <div class="editor-file-actions">
               <button class="bmi-secondary" id="editor-backup" type="button">Unduh cadangan JSON</button>
               <label class="bmi-secondary import-label">Impor cadangan<input id="editor-import" type="file" accept=".json,application/json"></label>
-              <button class="bmi-secondary" id="editor-publish" type="button">Unduh kuis untuk proyek</button>
             </div>
             <div class="editor-reset"><div><strong>Kembali ke empat soal bawaan</strong><p>Mengganti semua soal dan draf dengan empat pertanyaan awal. Unduh cadangan jika ingin menyimpan hasil kerja.</p></div><button class="danger-button" id="editor-reset" type="button">Pulihkan soal bawaan</button></div>
+          </div>
           </div>
         </section>
         <!-- Teen and adult BMI calculator: logic in bmi.js, WHO parameters in bmi-reference.js. -->
@@ -273,7 +279,7 @@
       </main>
     </div>
     <footer>
-      Buku Saku Digital · Belajar, bergerak, dan tumbuh sehat 🌱 <a href="#editor">Kelola Kuis</a>
+      Buku Saku Digital · Belajar, bergerak, dan tumbuh sehat 🌱
     </footer>
   </body>
 </html>
