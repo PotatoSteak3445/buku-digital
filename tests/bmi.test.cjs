@@ -146,13 +146,13 @@ test('all local dependencies, page images and script order exist', () => {
     'assets/js/content.js',
     'assets/js/quiz-custom.js',
     'assets/js/quiz-store.js',
-    'assets/js/cloud-config.js?v=20261218-2',
+    'assets/js/cloud-config.js?v=20261218-3',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-    'assets/js/quiz-cloud.js?v=20261218-2',
-    'assets/js/quiz-editor.js',
+    'assets/js/quiz-cloud.js?v=20261218-3',
+    'assets/js/quiz-editor.js?v=20261218-3',
     'assets/js/bmi-reference.js',
     'assets/js/bmi.js',
-    'assets/js/app.js?v=20261218-2',
+    'assets/js/app.js?v=20261218-3',
   ]);
   for (let page = 1; page <= 26; page++) assert.ok(fs.existsSync(path.join(root, `assets/images/page-${String(page).padStart(2, '0')}.jpg`)));
 });

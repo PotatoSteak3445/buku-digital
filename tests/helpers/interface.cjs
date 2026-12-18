@@ -60,6 +60,7 @@ function loadInterface(options = {}) {
       addEventListener() {},
     },
     window: {
+      location: { protocol: 'file:', hash: '' },
       matchMedia: () => ({ matches: false, addEventListener() {} }),
       addEventListener() {},
       confirm: text => { prompts.push(text); return options.confirm !== false; },

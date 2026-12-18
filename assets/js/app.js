@@ -7,10 +7,15 @@ const mobileLayout = window.matchMedia('(max-width: 600px)');
 const lastPage = BOOKLET_PAGES.length - 1;
 const storageKey = 'booklet-page';
 const imagePreloads = new Map();
-const cloudQuizEnabled = typeof QuizCloud !== 'undefined' && QuizCloud.isConfigured();
-let quizQuestions = cloudQuizEnabled ? QuizStore.defaults() : QuizStore.load();
+const cloudSettingsPresent = Boolean(window.QUIZ_CLOUD_CONFIG?.projectUrl && window.QUIZ_CLOUD_CONFIG?.publishableKey);
+const cloudRequired = document.querySelector?.('meta[name="quiz-cloud"]')?.content === 'required';
+const cloudQuizExpected = cloudSettingsPresent || cloudRequired;
+const cloudQuizEnabled = cloudSettingsPresent && typeof QuizCloud !== 'undefined' && QuizCloud.isConfigured();
+let quizQuestions = cloudQuizExpected ? QuizStore.defaults() : QuizStore.load();
 let quizLoading = cloudQuizEnabled;
-let quizLoadWarning = '';
+let quizLoadWarning = cloudQuizExpected && !cloudQuizEnabled
+  ? 'Kuis online belum tersambung. Muat ulang halaman atau hubungi pengelola.'
+  : '';
 const state = {
   page: restorePage(),
   zoom: 100,

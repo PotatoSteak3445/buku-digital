@@ -185,8 +185,9 @@ const QuizEditor = (() => {
     element('tools').classList.add('hidden');
     element('login').classList.remove('hidden');
     const form = element('login-form');
-    form.classList.toggle('hidden', !QuizCloud.isOwnerConfigured());
-    element('auth-status').textContent = messageText || (QuizCloud.isOwnerConfigured()
+    const canAuthenticate = typeof QuizCloud !== 'undefined' && QuizCloud.isOwnerConfigured();
+    form.classList.toggle('hidden', !canAuthenticate);
+    element('auth-status').textContent = messageText || (canAuthenticate
       ? ''
       : 'Pengaturan koneksi dan akun pemilik belum lengkap.');
   }
@@ -208,7 +209,7 @@ const QuizEditor = (() => {
 
     const cloudAvailable = typeof QuizCloud !== 'undefined' && QuizCloud.isConfigured();
     if (!cloudAvailable) {
-      if (typeof QuizCloud === 'undefined' || window.location?.protocol === 'file:') {
+      if (window.location?.protocol === 'file:') {
         cloudMode = false;
         draft = QuizStore.load();
         element('logout').classList.add('hidden');
@@ -217,7 +218,10 @@ const QuizEditor = (() => {
         render();
         if (QuizStore.getNotice()) message(QuizStore.getNotice(), true);
       } else {
-        showLogin('Koneksi database kuis belum disiapkan. Pengelola perlu melengkapi pengaturan Supabase.');
+        const messageText = typeof QuizCloud === 'undefined'
+          ? 'Koneksi pengelola tidak termuat. Muat ulang halaman atau hubungi pengelola.'
+          : 'Koneksi database kuis belum disiapkan. Pengelola perlu melengkapi pengaturan Supabase.';
+        showLogin(messageText);
       }
       return;
     }
