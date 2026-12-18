@@ -212,10 +212,15 @@ function goToPage(page, animate = true) {
         // Put the page that will be revealed underneath the turning sheet.
         // Without this, the new back face appears beside the old opposite page
         // until renderReader() runs after animationend.
-        if (!singlePageLayout && direction === 'next') {
+        if (singlePageLayout) {
+          // Mobile shows one page, so put the destination underneath the
+          // turning sheet. This keeps the new page visible even on browsers
+          // that briefly fail to paint the sheet's back face during a 3D turn.
+          getElement('left').src = BOOKLET_PAGES[targetPage].image;
+        } else if (direction === 'next') {
           const revealedRightPage = BOOKLET_PAGES[targetPage + 1];
           if (revealedRightPage) getElement('right').src = revealedRightPage.image;
-        } else if (!singlePageLayout && direction === 'previous') {
+        } else if (direction === 'previous') {
           getElement('left').src = BOOKLET_PAGES[targetPage].image;
         }
 
