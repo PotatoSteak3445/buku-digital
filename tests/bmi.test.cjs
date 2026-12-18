@@ -138,20 +138,21 @@ test('tab, invalid submit, example, result, stale-input clearing, reset and read
 test('all local dependencies, page images and script order exist', () => {
   const html = read('index.html');
   for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-    if (!/^(https?:|#)/.test(match[1])) assert.ok(fs.existsSync(path.join(root, match[1])), match[1]);
+    const localPath = match[1].split(/[?#]/, 1)[0];
+    if (!/^(https?:|#)/.test(localPath)) assert.ok(fs.existsSync(path.join(root, localPath)), match[1]);
   }
   const order = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(order, [
     'assets/js/content.js',
     'assets/js/quiz-custom.js',
     'assets/js/quiz-store.js',
-    'assets/js/cloud-config.js',
+    'assets/js/cloud-config.js?v=20261218-2',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-    'assets/js/quiz-cloud.js',
+    'assets/js/quiz-cloud.js?v=20261218-2',
     'assets/js/quiz-editor.js',
     'assets/js/bmi-reference.js',
     'assets/js/bmi.js',
-    'assets/js/app.js',
+    'assets/js/app.js?v=20261218-2',
   ]);
   for (let page = 1; page <= 26; page++) assert.ok(fs.existsSync(path.join(root, `assets/images/page-${String(page).padStart(2, '0')}.jpg`)));
 });
