@@ -471,18 +471,38 @@ function renderQuiz() {
   }
 
   if (state.question === quizQuestions.length) {
+    const questionCount = quizQuestions.length;
+    const percentage = questionCount ? Math.round((state.score / questionCount) * 100) : 0;
+    const result = percentage === 100
+      ? { icon: '🏆', title: 'Sempurna! Kamu jago banget!', message: 'Semua jawabanmu benar. Pengetahuan sehatmu keren sekali!' }
+      : percentage >= 70
+        ? { icon: '🌟', title: 'Hebat! Kamu sudah paham!', message: 'Sebagian besar jawabanmu benar. Terus jaga kebiasaan sehatmu, ya!' }
+        : percentage >= 40
+          ? { icon: '🌱', title: 'Usahamu keren!', message: 'Kamu sudah punya bekal yang baik. Baca lagi materinya agar makin mantap!' }
+          : { icon: '💪', title: 'Tetap semangat, Sobat Remaja!', message: 'Belajar itu proses. Yuk, baca lagi materinya lalu coba sekali lagi!' };
     panel.innerHTML = `
-      <p class="eyebrow">KUIS SELESAI</p>
-      <h2>Kerja bagus, Sobat Remaja! 🌱</h2>
-      <p>Jawaban benar: <strong>${state.score} dari ${quizQuestions.length}</strong>.
-        Kamu bisa kembali membaca materi atau mencoba lagi.</p>
-      <button class="primary" id="retry">Coba lagi</button>
+      <section class="quiz-celebration" aria-labelledby="quiz-result-title">
+        <div class="celebration-sparkles" aria-hidden="true"><span>✦</span><span>✿</span><span>✦</span></div>
+        <p class="eyebrow">🎉 KUIS SELESAI 🎉</p>
+        <div class="quiz-score-badge" role="img" aria-label="Skor ${state.score} dari ${questionCount}">
+          <span class="quiz-result-icon" aria-hidden="true">${result.icon}</span>
+          <strong>${state.score}<small> / ${questionCount}</small></strong>
+          <span class="quiz-score-caption">jawaban benar</span>
+        </div>
+        <h2 id="quiz-result-title">${result.title}</h2>
+        <p class="quiz-result-message">${result.message}</p>
+        <div class="quiz-result-actions">
+          <button class="primary" id="retry">🔄 Coba lagi</button>
+          <button class="quiz-review" id="review-material">📖 Baca materi lagi</button>
+        </div>
+      </section>
     `;
     getElement('retry').addEventListener('click', () => {
       state.question = 0;
       state.score = 0;
       renderQuiz();
     });
+    getElement('review-material').addEventListener('click', () => showView('materi'));
     if (quizLoadWarning) {
       const warning = document.createElement('p');
       warning.className = 'editor-status error-message';
