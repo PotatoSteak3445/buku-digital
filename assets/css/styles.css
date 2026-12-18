@@ -580,6 +580,9 @@ summary {
 
 /* Phone layout */
 @media(max-width: 600px) {
+  .reader-zoom-help {
+    display: none;
+  }
   .layout {
     display: block;
     padding: 15px;
@@ -629,18 +632,18 @@ summary {
     width: 100%;
   }
   .page-turn.next {
-    transform-origin: right center;
+    transform-origin: left center;
   }
   .page-turn.previous {
-    transform-origin: left center;
+    transform-origin: right center;
   }
   @keyframes turn-next {
     from { transform: rotateY(0); }
-    to { transform: rotateY(180deg); }
+    to { transform: rotateY(-180deg); }
   }
   @keyframes turn-previous {
     from { transform: rotateY(0); }
-    to { transform: rotateY(-180deg); }
+    to { transform: rotateY(180deg); }
   }
   .edge {
     width: 32px;

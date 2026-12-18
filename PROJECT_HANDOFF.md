@@ -562,3 +562,11 @@ The user reported that page flips look correct on desktop but, on mobile, the re
 ## 25. Celebratory quiz results screen (18 December 2026)
 
 The user felt the quiz completion screen looked too plain. `assets/js/app.js` now selects encouraging Indonesian result copy and an icon based on score: perfect, 70%+, 40%+, or below 40%. Results show a prominent score badge, celebratory headings/decorations, and two next steps: retry or return to the booklet's table of contents. Scoring behavior is unchanged. `assets/css/theme.css` styles the celebratory card, badge, responsive actions, and gentle sparkle motion; reduced-motion preferences disable the motion. Cache-busted the theme stylesheet (`20261218-2`) and app script (`20261218-5`) in `index.html`. No tests or browser checks were run; verify the result screen on desktop and mobile after deployment.
+
+## 26. Mobile page-turn direction (18 December 2026)
+
+The user asked for next-page turns on mobile to swing left like a book. In the single-page responsive CSS in `assets/css/styles.css`, next turns now hinge on the left and rotate to -180 degrees; previous turns hinge on the right and rotate to +180 degrees. These overrides are confined to the mobile media query; desktop flip rules remain unchanged. Bumped the `styles.css` query in `index.html` to `20261218-2`. No real-browser checks were run; verify next and previous turns on mobile and desktop after deployment.
+
+## 27. Hide desktop zoom hint on phones (18 December 2026)
+
+The reader's trackpad pinch/zoom hint (`.reader-zoom-help`) is now hidden inside the phone breakpoint (`max-width: 600px`) because it only describes desktop gestures. Bumped the `styles.css` cache query in `index.html` to `20261218-3`. No browser checks were run.
