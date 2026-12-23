@@ -59,21 +59,53 @@ const QuizEditor = (() => {
       });
       card.append(legend, remove);
       card.append(makeField('Pertanyaan', question.question, value => { question.question = value; }, true));
+      const multipleLabel = document.createElement('label');
+      multipleLabel.className = 'editor-multiple-toggle';
+      const multipleInput = document.createElement('input');
+      multipleInput.type = 'checkbox';
+      multipleInput.checked = question.allowMultiple === true;
+      multipleInput.addEventListener('change', () => {
+        question.allowMultiple = multipleInput.checked;
+        if (!question.allowMultiple && question.correctAnswers.length > 1) {
+          question.correctAnswers = question.correctAnswers.slice(0, 1);
+          question.correctAnswer = question.correctAnswers[0];
+        }
+        markDirty(); render();
+      });
+      const multipleText = document.createElement('span');
+      multipleText.textContent = 'Soal ini memiliki lebih dari satu jawaban benar';
+      multipleLabel.append(multipleInput, multipleText);
+      card.append(multipleLabel);
       const help = document.createElement('p');
       help.className = 'editor-help';
-      help.textContent = 'Isi pilihan, lalu tandai satu jawaban yang benar.';
+      help.textContent = question.allowMultiple
+        ? 'Tandai semua pilihan yang benar. Siswa harus memilih seluruh jawaban benar.'
+        : 'Isi pilihan, lalu tandai satu jawaban yang benar.';
       card.append(help);
+      if (!Array.isArray(question.correctAnswers)) {
+        question.correctAnswers = Number.isInteger(question.correctAnswer) ? [question.correctAnswer] : [];
+      }
       question.answers.forEach((answer, answerIndex) => {
         const row = document.createElement('div');
         row.className = 'editor-answer';
         const correctLabel = document.createElement('label');
         correctLabel.className = 'correct-toggle';
         const radio = document.createElement('input');
-        radio.type = 'radio';
+        radio.type = question.allowMultiple ? 'checkbox' : 'radio';
         radio.name = `correct-${questionIndex}`;
-        radio.checked = question.correctAnswer === answerIndex;
+        radio.checked = question.correctAnswers.includes(answerIndex);
         radio.setAttribute('aria-label', `Pilihan ${String.fromCharCode(65 + answerIndex)} adalah jawaban benar untuk soal ${questionIndex + 1}`);
-        radio.addEventListener('change', () => { question.correctAnswer = answerIndex; markDirty(); });
+        radio.addEventListener('change', () => {
+          if (question.allowMultiple) {
+            question.correctAnswers = radio.checked
+              ? [...question.correctAnswers, answerIndex]
+              : question.correctAnswers.filter(index => index !== answerIndex);
+          } else {
+            question.correctAnswers = [answerIndex];
+          }
+          question.correctAnswer = question.correctAnswers[0] ?? -1;
+          markDirty();
+        });
         const label = document.createElement('span');
         label.textContent = 'Benar';
         correctLabel.append(radio, label);
@@ -87,8 +119,10 @@ const QuizEditor = (() => {
         removeAnswer.setAttribute('aria-label', `Hapus pilihan ${String.fromCharCode(65 + answerIndex)} pada soal ${questionIndex + 1}`);
         removeAnswer.addEventListener('click', () => {
           question.answers.splice(answerIndex, 1);
-          if (question.correctAnswer === answerIndex) question.correctAnswer = -1;
-          else if (question.correctAnswer > answerIndex) question.correctAnswer -= 1;
+          question.correctAnswers = question.correctAnswers
+            .filter(index => index !== answerIndex)
+            .map(index => index > answerIndex ? index - 1 : index);
+          question.correctAnswer = question.correctAnswers[0] ?? -1;
           markDirty(); render();
         });
         row.append(answerField, correctLabel, removeAnswer);
@@ -148,7 +182,7 @@ const QuizEditor = (() => {
     controlsInitialized = true;
     element('save').addEventListener('click', apply);
     element('add').addEventListener('click', () => {
-      draft.push({ question: '', answers: ['', '', ''], correctAnswer: -1, explanation: '' });
+      draft.push({ question: '', answers: ['', '', ''], allowMultiple: false, correctAnswers: [], correctAnswer: -1, explanation: '' });
       markDirty(); render();
       element('list').lastElementChild.querySelector('textarea').focus();
     });

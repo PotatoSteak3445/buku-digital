@@ -23,6 +23,7 @@ const state = {
   question: 0,
   score: 0,
   answered: false,
+  selectedAnswers: [],
   turning: false,
 };
 
@@ -446,20 +447,51 @@ function bindKeyboardAndSwipe() {
 
 // Keep quiz management separate from question and answer content.
 // Quiz feedback is shown once per question to prevent duplicate scoring.
-function submitAnswer(answerIndex) {
+function submitAnswer(answerIndices) {
   if (state.answered) return;
   state.answered = true;
   const question = quizQuestions[state.question];
-  const isCorrect = answerIndex === question.correctAnswer;
+  const expectedAnswers = Array.isArray(question.correctAnswers)
+    ? question.correctAnswers
+    : [question.correctAnswer];
+  const selectedAnswers = [...(Array.isArray(answerIndices) ? answerIndices : [answerIndices])]
+    .sort((a, b) => a - b);
+  const correctAnswers = [...expectedAnswers].sort((a, b) => a - b);
+  const isCorrect = selectedAnswers.length === correctAnswers.length &&
+    selectedAnswers.every((answer, index) => answer === correctAnswers[index]);
   if (isCorrect) state.score += 1;
 
   document.querySelectorAll('.choice').forEach((button, index) => {
     button.disabled = true;
-    button.classList.toggle('correct', index === question.correctAnswer);
-    button.classList.toggle('wrong', index === answerIndex && !isCorrect);
+    button.classList.toggle('correct', correctAnswers.includes(index));
+    button.classList.toggle('wrong', selectedAnswers.includes(index) && !correctAnswers.includes(index));
   });
-  getElement('feedback').textContent = `${isCorrect ? 'Betul!' : 'Belum tepat.'} ${question.explanation}`;
-  getElement('continue').classList.remove('hidden');
+  getElement('feedback').textContent = `${isCorrect ? 'Betul!' : 'Belum tepat.'} ${question.explanation}`.trim();
+  const continueButton = getElement('continue');
+  continueButton.textContent = state.question === quizQuestions.length - 1
+    ? 'Lihat hasil'
+    : 'Soal berikutnya';
+  continueButton.disabled = false;
+  continueButton.classList.remove('hidden');
+}
+
+function chooseAnswer(answerIndex) {
+  if (state.answered) return;
+  const question = quizQuestions[state.question];
+  if (!question.allowMultiple) {
+    submitAnswer([answerIndex]);
+    return;
+  }
+
+  state.selectedAnswers = state.selectedAnswers.includes(answerIndex)
+    ? state.selectedAnswers.filter(index => index !== answerIndex)
+    : [...state.selectedAnswers, answerIndex];
+  document.querySelectorAll('.choice').forEach((button, index) => {
+    const selected = state.selectedAnswers.includes(index);
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  getElement('continue').disabled = state.selectedAnswers.length === 0;
 }
 
 function renderQuiz() {
@@ -513,27 +545,34 @@ function renderQuiz() {
   }
 
   const question = quizQuestions[state.question];
+  state.selectedAnswers = [];
   // Only the fixed interface uses HTML templates; editable content uses textContent.
   panel.innerHTML = `
     <p class="eyebrow">KUIS PENGETAHUAN · ${state.question + 1} / ${quizQuestions.length}</p>
     <div class="quiz-progress" aria-hidden="true"><span style="width:${(state.question / quizQuestions.length) * 100}%"></span></div>
     <h2 id="questionTitle"></h2>
+    ${question.allowMultiple ? '<p class="quiz-multi-instruction">☑ Pilih semua jawaban yang benar.</p>' : ''}
     <div id="answers"></div>
     <p id="feedback" aria-live="polite"></p>
-    <button class="primary hidden" id="continue"></button>
+    <button class="primary ${question.allowMultiple ? '' : 'hidden'}" id="continue" ${question.allowMultiple ? 'disabled' : ''}>Periksa jawaban</button>
   `;
   getElement('questionTitle').textContent = question.question;
   question.answers.forEach((answer, index) => {
     const button = document.createElement('button');
     button.className = 'choice';
     button.textContent = `${String.fromCharCode(65 + index)}. ${answer}`;
-    button.addEventListener('click', () => submitAnswer(index));
+    if (question.allowMultiple) button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => chooseAnswer(index));
     getElement('answers').append(button);
   });
-  getElement('continue').textContent = state.question === quizQuestions.length - 1
-    ? 'Lihat hasil'
-    : 'Soal berikutnya';
+  getElement('continue').textContent = question.allowMultiple
+    ? 'Periksa jawaban'
+    : state.question === quizQuestions.length - 1 ? 'Lihat hasil' : 'Soal berikutnya';
   getElement('continue').addEventListener('click', () => {
+    if (question.allowMultiple && !state.answered) {
+      submitAnswer(state.selectedAnswers);
+      return;
+    }
     state.question += 1;
     renderQuiz();
   });

@@ -238,6 +238,10 @@ nav button.active { background: #eeedff; color: #354eb0; box-shadow: inset 0 0 0
 .choice:not(:disabled):hover { transform: translateY(-2px); background: #f0efff; border-color: #a6a0ec; }
 .choice.correct { background: #e5f7ef; border-color: #72bd9b; color: #1b5b3d; }
 .choice.wrong { background: #fff0eb; border-color: #e1a08f; color: #8e3f2a; }
+.choice.selected:not(:disabled) { background: #efedff; border-color: #8279df; box-shadow: 0 0 0 2px rgb(130 121 223 / 16%); }
+.quiz-multi-instruction { margin: 0 0 14px; color: #5555a6!important; font-weight: 650; }
+.editor-multiple-toggle { display: inline-flex; align-items: center; gap: 9px; margin: 8px 0; padding: 10px 13px; border: 1px solid #dcdaf3; border-radius: 11px; background: #f7f6ff; color: #414b91; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.editor-multiple-toggle input { width: 18px; height: 18px; accent-color: #625ed1; }
 .quiz-progress { background: #e9e7fb; }
 .quiz-progress span { background: linear-gradient(90deg, #786ee0, #26a79b); }
 .editor-guide { background: linear-gradient(120deg, #f0efff, #ebf8f5); border-color: #dfdef5; }

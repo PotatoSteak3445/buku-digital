@@ -36,8 +36,11 @@ MENGELOLA SOAL KUIS (PEMILIK)
 
 1. Pemilik membuka https://potatosteak3445.github.io/buku-digital/#editor
    lalu masuk dengan akun yang telah dibuat di Supabase.
-2. Edit pertanyaan, isi 2–6 pilihan, tandai satu jawaban benar, dan isi
-   penjelasan bila perlu. Tambah atau hapus soal sesuai kebutuhan.
+2. Edit pertanyaan dan isi 2–6 pilihan. Untuk soal biasa, tandai satu jawaban
+   benar. Untuk soal dengan beberapa jawaban benar, aktifkan kotak
+   “Soal ini memiliki lebih dari satu jawaban benar”, lalu tandai semua
+   jawaban yang tepat. Siswa perlu memilih seluruh jawaban tepat.
+   Tambah atau hapus soal sesuai kebutuhan, lalu isi penjelasan bila perlu.
 3. Pilih Simpan & terapkan. Soal tersimpan di database online dan dapat
    dibaca siswa melalui halaman Kuis setelah dimuat ulang.
 4. Gunakan Unduh cadangan JSON untuk menyimpan salinan pribadi. Impor

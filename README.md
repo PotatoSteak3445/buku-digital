@@ -41,7 +41,7 @@ Keep the folder together when sharing it. Sending only `index.html` will no long
 
 **Change a chapter:** edit an object in `BOOKLET_CHAPTERS` in `content.js`. `page` is an array index: `0` means PDF page 1, `7` means PDF page 8. Keep chapters in ascending page order.
 
-**Change a quiz question:** the owner opens `https://potatosteak3445.github.io/buku-digital/#editor`, signs in, and saves edits to the shared database. Students have no editor button. To edit the original fallback bank, edit `QUIZ_QUESTIONS` in `content.js`. `correctAnswer` is zero-based.
+**Change a quiz question:** the owner opens `https://potatosteak3445.github.io/buku-digital/#editor`, signs in, and saves edits to the shared database. Students have no editor button. In the editor, turn on **Soal ini memiliki lebih dari satu jawaban benar** for check-all-that-apply questions, then mark every correct option. Students must select the full correct set and use **Periksa jawaban**. Existing single-answer banks continue to load. To edit the original fallback bank, edit `QUIZ_QUESTIONS` in `content.js`; older questions use zero-based `correctAnswer`, while multi-answer questions use `allowMultiple: true` and `correctAnswers: [index, ...]`.
 
 **Replace a booklet page:** replace its JPG in `assets/images`, keeping the filename. Also update its `text` entry in `BOOKLET_PAGES`; this supplies a short accessible description for the page image. You can add or remove page entries, but update chapter targets and quiz page references accordingly.
 

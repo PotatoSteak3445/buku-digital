@@ -23,22 +23,31 @@ const QuizStore = (() => {
       if (new Set(item.answers.map(answer => answer.trim().toLowerCase())).size !== item.answers.length) {
         throw new Error(prefix + 'pilihan jawaban tidak boleh sama.');
       }
-      if (!Number.isInteger(item.correctAnswer) || item.correctAnswer < 0 || item.correctAnswer >= item.answers.length) {
-        throw new Error(prefix + 'pilih satu jawaban benar.');
+      const correctAnswers = Array.isArray(item.correctAnswers)
+        ? item.correctAnswers
+        : Number.isInteger(item.correctAnswer) ? [item.correctAnswer] : [];
+      if (correctAnswers.length < 1 || correctAnswers.some(answerIndex =>
+        !Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= item.answers.length) ||
+          new Set(correctAnswers).size !== correctAnswers.length) {
+        throw new Error(prefix + 'tandai minimal satu jawaban benar.');
       }
+      const allowMultiple = item.allowMultiple === true || correctAnswers.length > 1;
       if (item.explanation !== undefined && (typeof item.explanation !== 'string' || item.explanation.length > 2000)) {
         throw new Error(prefix + 'penjelasan maksimal 2.000 karakter.');
       }
       return {
         question: item.question.trim(),
         answers: item.answers.map(answer => answer.trim()),
-        correctAnswer: item.correctAnswer,
+        allowMultiple,
+        correctAnswers,
+        // Keep the original single-index field for older exported banks/tools.
+        correctAnswer: correctAnswers[0],
         explanation: (item.explanation || '').trim(),
       };
     });
   }
 
-  function defaults() { return clone(QUIZ_QUESTIONS); }
+  function defaults() { return validate(clone(QUIZ_QUESTIONS)); }
 
   function load() {
     if (sessionQuestions) return clone(sessionQuestions);

@@ -570,3 +570,15 @@ The user asked for next-page turns on mobile to swing left like a book. In the s
 ## 27. Hide desktop zoom hint on phones (18 December 2026)
 
 The reader's trackpad pinch/zoom hint (`.reader-zoom-help`) is now hidden inside the phone breakpoint (`max-width: 600px`) because it only describes desktop gestures. Bumped the `styles.css` cache query in `index.html` to `20261218-3`. No browser checks were run.
+
+## 28. Multiple correct answers in quiz questions (23 December 2026)
+
+The user supplied `/home/potato/Downloads/Kuis Interaktif.docx`. Extracted its content and found question 3 (“Manakah kegiatan yang termasuk contoh aktivitas fisik?”) has three correct choices: B, C, and D. The requested change is editor/student support for multi-answer questions; the current shared/default question bank was not replaced with the DOCX content.
+
+- `assets/js/quiz-store.js`: accepts legacy `{ correctAnswer }` and newer `{ allowMultiple, correctAnswers }`, validates a non-empty set of unique valid answer indexes, normalizes the bank, and retains the first `correctAnswer` index for compatibility with older saved banks/tools. Defaults now pass through normalization.
+- `assets/js/quiz-editor.js`: adds an “Soal ini memiliki lebih dari satu jawaban benar” toggle. It switches the answer markers between radio buttons and checkboxes and lets the owner mark all correct choices. Turning the mode off keeps the first marked answer.
+- `assets/js/app.js`: single-answer questions keep their current tap-to-answer behavior. Multi-answer questions let students toggle choices, show a “Pilih semua jawaban yang benar” instruction, and use “Periksa jawaban”. The response is correct only if the selected set exactly matches the answer key. Existing single-answer call compatibility remains.
+- `assets/css/theme.css`: adds selection and editor-mode styling.
+- `index.html`, `README.md`, and `PETUNJUK.txt`: update cache-busting URLs and owner instructions.
+
+No tests or browser checks were run. `node --check` passed for `quiz-store.js`, `quiz-editor.js`, and `app.js`; `git diff --check` passed. Verify a multi-answer question in the editor and as a student, plus an existing single-answer question, on desktop/mobile after deployment.
